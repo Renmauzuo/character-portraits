@@ -47,7 +47,6 @@ import hairFrontShort from './assets/hair-front/hair-front-short.svg';
 import hairFrontLong from './assets/hair-front/hair-front-long.svg';
 
 // Beard
-import beardNone from './assets/beard/beard-none.svg';
 import beardFull from './assets/beard/beard-full.svg';
 
 // Hair color
@@ -59,7 +58,6 @@ import clothesSimple from './assets/clothes/clothes-simple.svg';
 import clothesArmor from './assets/clothes/clothes-armor.svg';
 
 // Headgear
-import headgearNone from './assets/headgear/headgear-none.svg';
 import headgearCirclet from './assets/headgear/headgear-circlet.svg';
 
 /**
@@ -124,7 +122,7 @@ export const featureRegistry: FeatureRegistry = {
     variant('hair-front-long', hairFrontLong),
   ],
   'beard': [
-    variant('beard-none', beardNone),
+    variant('beard-none', ''),
     variant('beard-full', beardFull),
   ],
   'hair-color': [
@@ -136,7 +134,7 @@ export const featureRegistry: FeatureRegistry = {
     variant('clothes-armor', clothesArmor),
   ],
   'headgear': [
-    variant('headgear-none', headgearNone),
+    variant('headgear-none', ''),
     variant('headgear-circlet', headgearCirclet),
   ],
 };

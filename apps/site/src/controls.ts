@@ -52,7 +52,7 @@ export function buildSlotControls(registry: FeatureRegistry): void {
 
     const label = document.createElement('span');
     label.className = 'slot-label';
-    label.textContent = slot;
+    label.textContent = slot.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 
     prevBtn.addEventListener('click', () => {
       container.dispatchEvent(

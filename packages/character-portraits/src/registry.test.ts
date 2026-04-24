@@ -17,7 +17,7 @@ describe('Registry — unit tests', () => {
     }
   });
 
-  it('each variant has non-empty id, label, and svg fields', () => {
+  it('each variant has non-empty id, label, and svg string', () => {
     for (const slot of FEATURE_SLOT_ORDER) {
       for (const variant of featureRegistry[slot]) {
         expect(typeof variant.id).toBe('string');
@@ -25,7 +25,10 @@ describe('Registry — unit tests', () => {
         expect(typeof variant.label).toBe('string');
         expect(variant.label.length).toBeGreaterThan(0);
         expect(typeof variant.svg).toBe('string');
-        expect(variant.svg.length).toBeGreaterThan(0);
+        // -none variants have empty svg strings; all others must be non-empty
+        if (!variant.id.endsWith('-none')) {
+          expect(variant.svg.length).toBeGreaterThan(0);
+        }
       }
     }
   });
@@ -51,7 +54,10 @@ describe('Registry — property tests', () => {
             expect(typeof variant.label).toBe('string');
             expect(variant.label.length).toBeGreaterThan(0);
             expect(typeof variant.svg).toBe('string');
-            expect(variant.svg.length).toBeGreaterThan(0);
+            // -none variants have empty svg strings; all others must be non-empty
+            if (!variant.id.endsWith('-none')) {
+              expect(variant.svg.length).toBeGreaterThan(0);
+            }
 
             // Uniqueness within slot
             expect(ids.has(variant.id)).toBe(false);

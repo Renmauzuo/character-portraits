@@ -85,7 +85,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (applyPresetBtn && raceSelect) {
     applyPresetBtn.addEventListener('click', () => {
       const race = raceSelect.value;
-      const newConfig = generatePreset(race);
+      let newConfig: PortraitConfig;
+
+      if (race === 'random') {
+        newConfig = {};
+        for (const slot of FEATURE_SLOT_ORDER) {
+          const variants = featureRegistry[slot];
+          newConfig[slot] = variants[Math.floor(Math.random() * variants.length)].id;
+        }
+      } else {
+        newConfig = generatePreset(race);
+      }
+
       state.config = newConfig;
       state.indices = initialIndices(newConfig);
 

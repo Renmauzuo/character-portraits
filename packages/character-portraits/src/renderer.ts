@@ -30,7 +30,10 @@ export function renderPortrait(
       throw new Error(`Unknown variant "${variantId}" for slot "${slot}"`);
     }
 
-    fragments.push(`<g data-slot="${slot}">${descriptor.svg}</g>`);
+    // Skip variants with no SVG content (e.g. beard-none, headgear-none)
+    if (descriptor.svg) {
+      fragments.push(`<g data-slot="${slot}">${descriptor.svg}</g>`);
+    }
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">${fragments.join('')}</svg>`;

@@ -1,0 +1,245 @@
+# Implementation Plan: character-portraits
+
+## Overview
+
+Build the `character-portraits` npm package and its companion standalone site as an npm workspaces monorepo. The package provides a TypeScript library for composing layered SVG character portraits; the site is a plain HTML + vanilla TypeScript demo app. Implementation proceeds bottom-up: monorepo scaffolding → package core (types, assets, registry, renderer, presets, serialisation) → package tests → site scaffolding → site implementation.
+
+## Tasks
+
+- [x] 1. Scaffold the monorepo root
+  - Create `package.json` at the repo root declaring `"workspaces": ["packages/*", "apps/*"]` and the shared build/dev/typecheck scripts (`build`, `build:pkg`, `build:site`, `dev`, `typecheck`)
+  - Create a root `tsconfig.json` with `"composite": true`, `"strict": true`, `"moduleResolution": "bundler"`, and `"references"` pointing to both workspaces
+  - Add a root `.gitignore` covering `node_modules`, `dist`, `.turbo`, and Vite cache dirs
+  - _Requirements: 7.5_
+
+- [x] 2. Scaffold the `packages/character-portraits` workspace
+  - [x] 2.1 Create `packages/character-portraits/package.json`
+    - Set `"name": "character-portraits"`, `"version": "0.1.0"`, `"type": "module"`
+    - Declare `exports` field with `import` (`.mjs`), `require` (`.cjs`), and `types` (`.d.ts`) entry points
+    - Add `"main"`, `"module"`, and `"types"` fields for legacy consumers
+    - Add `devDependencies`: `tsup`, `typescript`, `vitest`, `fast-check`, `@vitest/coverage-v8`
+    - Add `scripts`: `build` (tsup), `typecheck` (tsc --noEmit), `test` (vitest --run)
+    - _Requirements: 6.4, 7.1_
+  - [x] 2.2 Create `packages/character-portraits/tsconfig.json`
+    - Extend root tsconfig; set `"rootDir": "src"`, `"outDir": "dist"`, `"declaration": true`
+    - _Requirements: 6.2_
+  - [x] 2.3 Create `packages/character-portraits/tsup.config.ts`
+    - Configure `entry: ['src/index.ts']`, `format: ['esm', 'cjs']`, `dts: true`, `clean: true`, `loader: { '.svg': 'text' }`
+    - _Requirements: 6.2, 6.4_
+  - [x] 2.4 Create `packages/character-portraits/vitest.config.ts`
+    - Configure Vitest with `environment: 'node'` and point `include` at `src/**/*.test.ts`
+    - _Requirements: 7.1_
+
+- [x] 3. Implement core TypeScript types (`packages/character-portraits/src/types.ts`)
+  - Define and export `FEATURE_SLOT_ORDER` as a `const` array of all 16 slot names in z-order
+  - Define and export `FeatureSlot` as `typeof FEATURE_SLOT_ORDER[number]`
+  - Define and export `Variant`, `VariantDescriptor`, `PortraitConfig`, `FeatureRegistry`
+  - Define and export `RACE_NAMES` constant and `RaceName` type
+  - _Requirements: 1.2, 2.1, 2.2, 6.1_
+
+- [x] 4. Create placeholder SVG assets (`packages/character-portraits/src/assets/`)
+  - [x] 4.1 Create `background/` assets: `background-default.svg`, `background-tavern.svg`
+    - Each file is an SVG fragment (no `<svg>` root) drawn in 200×200 coordinate space
+    - _Requirements: 4.1, 4.15, 4.17_
+  - [x] 4.2 Create `base-head/` assets: `base-head-default.svg`
+    - Face oval centred at (100, 105), rx=55, ry=65; skin-tone fill
+    - _Requirements: 4.1, 4.17_
+  - [x] 4.3 Create `ears/` assets: `ears-human.svg`, `ears-pointed.svg`
+    - Human: rounded ellipses at x≈40–60 and x≈140–160; Pointed: triangular/pointed tips
+    - _Requirements: 4.1, 4.6, 4.17_
+  - [x] 4.4 Create `nose/` assets: `nose-default.svg`, `nose-broad.svg`
+    - _Requirements: 4.1, 4.8, 4.17_
+  - [x] 4.5 Create `chin/` assets: `chin-default.svg`, `chin-strong.svg`
+    - _Requirements: 4.1, 4.9, 4.17_
+  - [x] 4.6 Create `cheeks/` assets: `cheeks-default.svg`, `cheeks-high.svg`
+    - _Requirements: 4.1, 4.10, 4.17_
+  - [x] 4.7 Create `neck/` assets: `neck-default.svg`
+    - _Requirements: 4.1, 4.17_
+  - [x] 4.8 Create `hair-back/` assets: `hair-back-short.svg`, `hair-back-long.svg`
+    - _Requirements: 4.1, 4.4, 4.17_
+  - [x] 4.9 Create `eye-color/` assets: `eye-color-brown.svg`, `eye-color-blue.svg`
+    - Semi-transparent overlay ellipses with `fill-opacity` and `mix-blend-mode:multiply`
+    - _Requirements: 4.1, 4.11, 4.17_
+  - [x] 4.10 Create `eyes/` assets: `eyes-open.svg`, `eyes-closed.svg`
+    - _Requirements: 4.1, 4.2, 4.17_
+  - [x] 4.11 Create `mouth/` assets: `mouth-smile.svg`, `mouth-frown.svg`
+    - _Requirements: 4.1, 4.3, 4.17_
+  - [x] 4.12 Create `hair-front/` assets: `hair-front-short.svg`, `hair-front-long.svg`
+    - _Requirements: 4.1, 4.5, 4.17_
+  - [x] 4.13 Create `beard/` assets: `beard-none.svg` (empty/comment-only), `beard-full.svg`
+    - _Requirements: 4.1, 4.7, 4.17_
+  - [x] 4.14 Create `hair-color/` assets: `hair-color-brown.svg`, `hair-color-blonde.svg`
+    - Semi-transparent overlay with `fill-opacity` and `mix-blend-mode:multiply`
+    - _Requirements: 4.1, 4.12, 4.17_
+  - [x] 4.15 Create `clothes/` assets: `clothes-simple.svg`, `clothes-armor.svg`
+    - _Requirements: 4.1, 4.14, 4.17_
+  - [x] 4.16 Create `headgear/` assets: `headgear-none.svg` (empty/comment-only), `headgear-circlet.svg`
+    - _Requirements: 4.1, 4.13, 4.17_
+
+- [x] 5. Implement the Feature Registry (`packages/character-portraits/src/registry.ts`)
+  - Import all SVG files from `./assets/` using the `?raw` / tsup text-loader pattern (each as a string)
+  - Build and export the `featureRegistry` singleton of type `FeatureRegistry`, mapping every `FeatureSlot` to its `VariantDescriptor[]` array with correct `id`, `label`, and `svg` fields
+  - Export the `FeatureRegistry` type
+  - _Requirements: 2.1, 2.2, 2.3, 4.16_
+
+- [x] 6. Implement the Renderer (`packages/character-portraits/src/renderer.ts`)
+  - Implement and export `renderPortrait(config: PortraitConfig, registry: FeatureRegistry): string`
+  - Iterate `FEATURE_SLOT_ORDER`; skip absent slots; look up each variant; wrap fragments in `<g data-slot="…">`
+  - Wrap collected fragments in `<svg xmlns="…" viewBox="0 0 200 200" width="100%" height="100%">`
+  - Throw `TypeError` for null/undefined config; throw `Error` with slot+variant name for unknown variant ids
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.4_
+
+- [x] 7. Implement Racial Presets (`packages/character-portraits/src/presets.ts`)
+  - Define `PRESETS: Record<RaceName, Partial<Record<FeatureSlot, string[]>>>` encoding all racial constraints from the design's preset table
+  - Implement and export `generatePreset(race: RaceName | string): PortraitConfig`
+    - Validate race against `RACE_NAMES`; throw descriptive error for unknown races
+    - For each slot, pick a random variant from the race's allowed list (falling back to all registry variants)
+  - Re-export `RACE_NAMES` from `types.ts`
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 3.15, 3.16, 3.17, 3.18_
+
+- [x] 8. Implement Serialisation (`packages/character-portraits/src/serialise.ts`)
+  - Implement and export `serialisePortrait(config: PortraitConfig): string` — `JSON.stringify` of the config object
+  - Implement and export `deserialisePortrait(json: string): PortraitConfig`
+    - `JSON.parse` with re-thrown `SyntaxError`
+    - Validate: top-level is a plain object; every key is a valid `FeatureSlot`; every value is a non-empty string
+    - Throw `Error('Invalid PortraitConfig: <reason>')` on any validation failure
+  - _Requirements: 5.1, 5.2, 5.3, 5.4_
+
+- [x] 9. Wire the package public API (`packages/character-portraits/src/index.ts`)
+  - Re-export all types from `types.ts`
+  - Re-export `featureRegistry` and `FeatureRegistry` from `registry.ts`
+  - Re-export `renderPortrait` from `renderer.ts`
+  - Re-export `generatePreset` and `RACE_NAMES` from `presets.ts`
+  - Re-export `serialisePortrait` and `deserialisePortrait` from `serialise.ts`
+  - Run `npm run build -w packages/character-portraits` and confirm it produces `dist/index.mjs`, `dist/index.cjs`, `dist/index.d.ts`
+  - _Requirements: 1.5, 2.3, 3.6, 5.1, 5.2, 6.1, 6.2, 6.3, 6.4_
+
+- [x] 10. Write package unit and property-based tests
+  - [x] 10.1 Write unit tests for the Registry (`packages/character-portraits/src/registry.test.ts`)
+    - Assert every `FeatureSlot` key is present in `featureRegistry`
+    - Assert each slot has at least one variant
+    - Assert each variant has non-empty `id`, `label`, and `svg` fields
+    - _Requirements: 2.1, 2.2_
+  - [x] 10.2 Write property test — Property 4: every variant descriptor is structurally complete with unique ids
+    - `// Feature: character-portraits, Property 4: Every variant descriptor is structurally complete with unique ids`
+    - Use `fc.constantFrom(...FEATURE_SLOT_ORDER)` to sample slots; assert structural completeness and id uniqueness within each slot
+    - **Validates: Requirements 2.2**
+  - [x] 10.3 Write unit tests for the Renderer (`packages/character-portraits/src/renderer.test.ts`)
+    - Valid config with multiple slots → SVG contains correct `<g data-slot="…">` elements in z-order
+    - Omitted slot → no `<g data-slot="…">` for that slot in output
+    - Unknown variant id → throws with slot name and variant id in message
+    - Null config → throws `TypeError`
+    - _Requirements: 1.1, 1.2, 1.3, 2.4_
+  - [x] 10.4 Write property test — Property 1: valid config produces a valid SVG document
+    - `// Feature: character-portraits, Property 1: Valid config produces a valid SVG document`
+    - Generate arbitrary valid `PortraitConfig` subsets; assert output starts with `<svg`, contains `viewBox="0 0 200 200"`, and ends with `</svg>`
+    - **Validates: Requirements 1.1, 1.4**
+  - [x] 10.5 Write property test — Property 2: z-order is preserved in rendered output
+    - `// Feature: character-portraits, Property 2: Z-order is preserved in rendered output`
+    - Generate configs with 2+ populated slots; extract `data-slot` attribute order from output; assert it matches `FEATURE_SLOT_ORDER` relative order
+    - **Validates: Requirements 1.2**
+  - [x] 10.6 Write property test — Property 3: omitted slots produce no element in the output
+    - `// Feature: character-portraits, Property 3: Omitted slots produce no element in the output`
+    - Generate a valid config and a slot not in that config; assert rendered SVG contains no `data-slot="{omittedSlot}"`
+    - **Validates: Requirements 1.3**
+  - [x] 10.7 Write property test — Property 5: unknown variant id produces a descriptive error
+    - `// Feature: character-portraits, Property 5: Unknown variant id produces a descriptive error`
+    - For each slot, generate a string guaranteed not to be a valid variant id; assert thrown error message contains both the slot name and the invalid id
+    - **Validates: Requirements 2.4**
+  - [x] 10.8 Write unit tests for Presets (`packages/character-portraits/src/presets.test.ts`)
+    - Each valid race returns a config with all 16 slots populated
+    - Constrained slots (beard, ears, nose, chin, cheeks, headgear) contain only allowed variants per race
+    - Unknown race throws with all valid race names in the message
+    - _Requirements: 3.1, 3.2, 3.4, 3.5_
+  - [x] 10.9 Write property test — Property 6: generatePreset returns only race-allowed variants
+    - `// Feature: character-portraits, Property 6: generatePreset returns only race-allowed variants`
+    - Use `fc.constantFrom(...RACE_NAMES)` to sample races; for each constrained slot assert the returned variant id is in the allowed set
+    - **Validates: Requirements 3.2, 3.7–3.18**
+  - [x] 10.10 Write property test — Property 7: unknown race name produces a descriptive error listing valid races
+    - `// Feature: character-portraits, Property 7: Unknown race name produces a descriptive error listing valid races`
+    - Generate strings that are not in `RACE_NAMES`; assert thrown error message contains every entry of `RACE_NAMES`
+    - **Validates: Requirements 3.4**
+  - [x] 10.11 Write unit tests for Serialisation (`packages/character-portraits/src/serialise.test.ts`)
+    - Round-trip example: serialise then deserialise returns equivalent config
+    - Malformed JSON string → throws with "malformed JSON" in message
+    - Object with invalid slot key → throws with "not a valid FeatureSlot" in message
+    - Object with non-string value → throws descriptive error
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [x] 10.12 Write property test — Property 8: serialisation round-trip preserves the PortraitConfig
+    - `// Feature: character-portraits, Property 8: Serialisation round-trip preserves the PortraitConfig`
+    - Generate arbitrary valid `PortraitConfig` objects; assert `deserialisePortrait(serialisePortrait(config))` deep-equals the original
+    - **Validates: Requirements 5.3**
+  - [x] 10.13 Write property test — Property 9: deserialisation of invalid input throws a descriptive error
+    - `// Feature: character-portraits, Property 9: Deserialisation of invalid input throws a descriptive error`
+    - Generate invalid inputs (malformed JSON strings, objects with bad keys, objects with non-string values); assert each throws an `Error` with a non-empty message
+    - **Validates: Requirements 5.4**
+
+- [x] 11. Checkpoint — run package tests
+  - Run `npm test -w packages/character-portraits` and ensure all tests pass; fix any failures before continuing
+  - _Requirements: 1.1–1.5, 2.1–2.4, 3.1–3.18, 5.1–5.4_
+
+- [x] 12. Scaffold the `apps/site` workspace
+  - [x] 12.1 Create `apps/site/package.json`
+    - Set `"name": "site"`, `"private": true`, `"type": "module"`
+    - Declare `"character-portraits": "*"` as a workspace dependency
+    - Add `devDependencies`: `vite`, `typescript`, `vitest`, `jsdom`, `@vitest/coverage-v8`
+    - Add `scripts`: `dev` (vite), `build` (vite build), `typecheck` (tsc --noEmit), `test` (vitest --run)
+    - _Requirements: 7.2, 7.3_
+  - [x] 12.2 Create `apps/site/tsconfig.json`
+    - Extend root tsconfig; set `"lib": ["DOM", "ES2022"]`, `"rootDir": "src"`, reference the package workspace
+    - _Requirements: 8.8_
+  - [x] 12.3 Create `apps/site/vite.config.ts`
+    - Minimal Vite config: `root: '.'`, `build.outDir: 'dist'`; no framework plugins needed
+    - _Requirements: 8.7_
+
+- [x] 13. Implement the standalone site
+  - [x] 13.1 Create `apps/site/index.html`
+    - Include `#portrait-preview` div, `#controls` div (one `.slot-control[data-slot]` per slot with `←`/`→` buttons and `.counter` span), `#preset-controls` (race `<select>` + "Random Preset" button), `#config-display` (`<pre id="config-json">`), and `#export-controls` (width/height inputs defaulting to 512, "Download PNG" button)
+    - Load `src/app.ts` as `type="module"`
+    - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.6, 8.9, 8.11_
+  - [x] 13.2 Implement `apps/site/src/controls.ts`
+    - Export `buildSlotControls(registry: FeatureRegistry): void` — creates `.slot-control` DOM nodes for each slot in `FEATURE_SLOT_ORDER` and appends them to `#controls`
+    - Export `updateCounter(slot: FeatureSlot, index: number, total: number): void` — sets the `.counter` text to `"{index+1}/{total}"`
+    - Dispatch a custom `slot-change` `CustomEvent` with `{ slot, direction: 'prev' | 'next' }` on button clicks
+    - _Requirements: 8.2, 8.3, 8.5_
+  - [x] 13.3 Implement `apps/site/src/preview.ts`
+    - Export `updatePreview(config: PortraitConfig, registry: FeatureRegistry): void`
+    - Call `renderPortrait(config, registry)` and set `innerHTML` of `#portrait-preview`
+    - _Requirements: 8.1, 8.5_
+  - [x] 13.4 Implement `apps/site/src/export.ts`
+    - Export `downloadPng(svgString: string, width: number, height: number): void`
+    - Encode SVG as a Blob URL; draw onto a `<canvas>` at the specified dimensions; call `canvas.toDataURL('image/png')`; trigger `<a download="portrait.png">` click; revoke the object URL
+    - Disable the download button while export is in progress; log a warning if canvas context is unavailable
+    - _Requirements: 8.9, 8.10, 8.11_
+  - [x] 13.5 Implement `apps/site/src/app.ts`
+    - Define `AppState` with `config: PortraitConfig` and `indices: Record<FeatureSlot, number>`
+    - On `DOMContentLoaded`: call `buildSlotControls`, initialise state from `generatePreset('human')`, call `updatePreview` and all `updateCounter` calls
+    - Listen for `slot-change` events: update `indices[slot]` (wrapping at boundaries), update `config[slot]`, call `updatePreview` and `updateCounter`
+    - Listen for "Random Preset" button: read `#race-select` value, call `generatePreset`, reset all indices, call `updatePreview` and all `updateCounter` calls, update `#config-json`
+    - Keep `#config-json` in sync with `serialisePortrait(state.config)` after every state change
+    - Wire "Download PNG" button to `downloadPng` using current SVG and dimension input values
+    - _Requirements: 8.1, 8.2, 8.4, 8.5, 8.6, 8.9_
+  - [x] 13.6 Write unit tests for the site modules (`apps/site/src/`)
+    - `controls.test.ts`: assert `updateCounter` returns/sets the string `"{n}/{total}"` for various inputs
+    - `export.test.ts`: mock `document.createElement('canvas')` via jsdom; assert `downloadPng` calls `toDataURL('image/png')`
+    - _Requirements: 8.3, 8.10_
+  - [x] 13.7 Write property test — Property 10: slot counter string matches the expected format
+    - `// Feature: character-portraits, Property 10: Slot counter string matches the expected format`
+    - Use `fc.integer` to generate valid `index` (1-based) and `total` pairs where `index ≤ total`; assert the counter string equals `"{index}/{total}"`
+    - **Validates: Requirements 8.3**
+
+- [x] 14. Final checkpoint — full workspace build and tests
+  - Run `npm install` from the repo root to link workspaces
+  - Run `npm run build` from the repo root; confirm both `packages/character-portraits/dist/` and `apps/site/dist/` are produced
+  - Run `npm test -w packages/character-portraits` and `npm test -w apps/site`; ensure all tests pass
+  - Run `npm run typecheck --workspaces --if-present`; ensure zero type errors
+  - _Requirements: 6.3, 7.4, 7.5, 8.7_
+
+## Notes
+
+- Tasks marked with `*` are optional and can be skipped for a faster MVP; all 10 correctness properties have corresponding optional property-test sub-tasks
+- Each task references specific requirements for traceability
+- SVG asset files contain only inner fragment content — no `<svg>` root element — as required by the renderer
+- `beard-none.svg` and `headgear-none.svg` are intentionally empty (comment-only) fragments; the renderer emits an empty `<g>` for them, which is valid SVG
+- The PNG export lives entirely in `apps/site` and is not part of the `character-portraits` package API
+- Property tests use `fast-check` with a minimum of 100 iterations each; tag every property test with the `// Feature: character-portraits, Property N:` comment format

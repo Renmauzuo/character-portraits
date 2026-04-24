@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Portraits</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1a1a2e;
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: #c9a84c;
+    }
+
+    #portrait-preview {
+      width: 256px;
+      height: 256px;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background: #0f0f23;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    #portrait-preview svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    #controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .slot-control {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #16213e;
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .slot-control button {
+      background: #0f3460;
+      color: #e0e0e0;
+      border: none;
+      border-radius: 3px;
+      padding: 0.15rem 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .slot-control button:hover { background: #1a5276; }
+
+    .slot-control .counter {
+      min-width: 2.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-control .slot-label {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: #a0a0a0;
+      text-transform: capitalize;
+    }
+
+    #preset-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    #race-select {
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #333;
+      background: #16213e;
+      color: #e0e0e0;
+      font-size: 0.9rem;
+    }
+
+    #apply-preset {
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      border: none;
+      background: #c9a84c;
+      color: #1a1a2e;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    #apply-preset:hover { background: #d4b85c; }
+
+    #config-display {
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 1rem;
+    }
+
+    #config-json {
+      background: #0f0f23;
+      padding: 0.75rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    #export-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    #export-controls label {
+      font-size: 0.85rem;
+    }
+
+    #export-controls input[type="number"] {
+      width: 5rem;
+      padding: 0.3rem 0.4rem;
+      border-radius: 4px;
+      border: 1px solid #333;
+      background: #16213e;
+      color: #e0e0e0;
+      font-size: 0.85rem;
+    }
+
+    #download-png {
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      border: none;
+      background: #0f3460;
+      color: #e0e0e0;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    #download-png:hover { background: #1a5276; }
+    #download-png:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <h1>Character Portraits</h1>
+
+  <div id="portrait-preview"></div>
+
+  <div id="controls"></div>
+
+  <div id="preset-controls">
+    <select id="race-select">
+      <option value="human">Human</option>
+      <option value="elf">Elf</option>
+      <option value="half-orc">Half-Orc</option>
+      <option value="dwarf">Dwarf</option>
+    </select>
+    <button id="apply-preset">Random Preset</button>
+  </div>
+
+  <div id="config-display">
+    <pre id="config-json"></pre>
+  </div>
+
+  <div id="export-controls">
+    <label for="export-width">W:</label>
+    <input id="export-width" type="number" value="512" min="1">
+    <label for="export-height">H:</label>
+    <input id="export-height" type="number" value="512" min="1">
+    <button id="download-png">Download PNG</button>
+  </div>
+
+  <script type="module" src="src/app.ts"></script>
+</body>
+</html>

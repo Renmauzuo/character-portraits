@@ -1,0 +1,3 @@
+<!-- clothes-simple: simple shirt/tunic -->
+<path d="M65,185 L75,165 Q100,158 125,165 L135,185 L65,185 Z" fill="#4a7a4a" />
+<path d="M75,165 Q100,158 125,165" fill="none" stroke="#3a6a3a" stroke-width="1" />

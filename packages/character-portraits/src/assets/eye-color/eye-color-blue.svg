@@ -1,0 +1,5 @@
+<!-- eye-color-blue: semi-transparent blue overlay over eye region -->
+<ellipse cx="82" cy="97" rx="8" ry="5"
+  fill="#4a90d9" fill-opacity="0.55" style="mix-blend-mode:multiply" />
+<ellipse cx="118" cy="97" rx="8" ry="5"
+  fill="#4a90d9" fill-opacity="0.55" style="mix-blend-mode:multiply" />

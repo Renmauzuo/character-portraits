@@ -8,36 +8,25 @@ import { featureRegistry } from './registry';
  */
 export const PRESETS: Record<RaceName, Partial<Record<FeatureSlot, string[]>>> = {
   human: {
-    beard: ['beard-none'],
-    ears: ['ears-human'],
-    nose: ['nose-default', 'nose-broad'],
-    chin: ['chin-default', 'chin-strong'],
-    cheeks: ['cheeks-default', 'cheeks-high'],
-    // headgear: all variants (no constraint)
+    'horn-r': ['horn-r-none'],
+    'horn-l': ['horn-l-none'],
+    ears: ['ears-00', 'ears-01'],
   },
   elf: {
-    beard: ['beard-none'],
-    ears: ['ears-pointed'],
-    nose: ['nose-default'],
-    chin: ['chin-default'],
-    cheeks: ['cheeks-high'],
-    headgear: ['headgear-none'],
+    'horn-r': ['horn-r-none'],
+    'horn-l': ['horn-l-none'],
+    ears: ['ears-02', 'ears-03'],
   },
   'half-orc': {
-    beard: ['beard-none', 'beard-full'],
-    ears: ['ears-human', 'ears-pointed'],
-    nose: ['nose-broad'],
-    chin: ['chin-strong'],
-    cheeks: ['cheeks-default'],
-    // headgear: all variants (no constraint)
+    'horn-r': ['horn-r-none', 'horn-r-default'],
+    'horn-l': ['horn-l-none', 'horn-l-default'],
+    ears: ['ears-00', 'ears-02'],
+    nose: ['nose-01'],
   },
   dwarf: {
-    beard: ['beard-full'],
-    ears: ['ears-human'],
-    nose: ['nose-default', 'nose-broad'],
-    chin: ['chin-default', 'chin-strong'],
-    cheeks: ['cheeks-default', 'cheeks-high'],
-    headgear: ['headgear-none'],
+    'horn-r': ['horn-r-none'],
+    'horn-l': ['horn-l-none'],
+    ears: ['ears-00', 'ears-01'],
   },
 };
 

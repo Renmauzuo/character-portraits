@@ -1,72 +1,63 @@
 import type { FeatureRegistry, VariantDescriptor } from './types';
 
-// Background
-import backgroundDefault from './assets/background/background-default.svg';
-import backgroundTavern from './assets/background/background-tavern.svg';
+// Shoulders
+import shouldersDefault from './assets/shoulders/shoulders-default.svg';
 
-// Base head
-import baseHeadDefault from './assets/base-head/base-head-default.svg';
-
-// Ears
-import earsHuman from './assets/ears/ears-human.svg';
-import earsPointed from './assets/ears/ears-pointed.svg';
-
-// Nose
-import noseDefault from './assets/nose/nose-default.svg';
-import noseBroad from './assets/nose/nose-broad.svg';
-
-// Chin
-import chinDefault from './assets/chin/chin-default.svg';
-import chinStrong from './assets/chin/chin-strong.svg';
-
-// Cheeks
-import cheeksDefault from './assets/cheeks/cheeks-default.svg';
-import cheeksHigh from './assets/cheeks/cheeks-high.svg';
+// Shirt
+import shirtDefault from './assets/shirt/shirt-default.svg';
 
 // Neck
 import neckDefault from './assets/neck/neck-default.svg';
 
-// Hair back
-import hairBackShort from './assets/hair-back/hair-back-short.svg';
-import hairBackLong from './assets/hair-back/hair-back-long.svg';
+// Head
+import headDefault from './assets/head/head-default.svg';
 
-// Eye color
-import eyeColorBrown from './assets/eye-color/eye-color-brown.svg';
-import eyeColorBlue from './assets/eye-color/eye-color-blue.svg';
+// Chin
+import chin00 from './assets/chin/chin-00.svg';
+import chin01 from './assets/chin/chin-01.svg';
 
 // Eyes
-import eyesOpen from './assets/eyes/eyes-open.svg';
-import eyesClosed from './assets/eyes/eyes-closed.svg';
+import eyes00 from './assets/eyes/eyes-00.svg';
+import eyes01 from './assets/eyes/eyes-01.svg';
+
+// Nose
+import nose00 from './assets/nose/nose-00.svg';
+import nose01 from './assets/nose/nose-01.svg';
+
+// Brows
+import brows00 from './assets/brows/brows-00.svg';
+import brows01 from './assets/brows/brows-01.svg';
+
+// Horns
+import hornsRight from './assets/horns/horns-right.svg';
+import hornsLeft from './assets/horns/horns-left.svg';
+
+// Hair
+import hairShort from './assets/hair/hair-short.svg';
+import hairLong from './assets/hair/hair-long.svg';
 
 // Mouth
-import mouthSmile from './assets/mouth/mouth-smile.svg';
-import mouthFrown from './assets/mouth/mouth-frown.svg';
+import mouth00 from './assets/mouth/mouth-00.svg';
+import mouth01 from './assets/mouth/mouth-01.svg';
+import mouth02 from './assets/mouth/mouth-02.svg';
 
-// Hair front
-import hairFrontShort from './assets/hair-front/hair-front-short.svg';
-import hairFrontLong from './assets/hair-front/hair-front-long.svg';
-
-// Beard
-import beardFull from './assets/beard/beard-full.svg';
-
-// Hair color
-import hairColorBrown from './assets/hair-color/hair-color-brown.svg';
-import hairColorBlonde from './assets/hair-color/hair-color-blonde.svg';
-
-// Clothes
-import clothesSimple from './assets/clothes/clothes-simple.svg';
-import clothesArmor from './assets/clothes/clothes-armor.svg';
-
-// Headgear
-import headgearCirclet from './assets/headgear/headgear-circlet.svg';
+// Ears
+import ears00 from './assets/ears/ears-00.svg';
+import ears01 from './assets/ears/ears-01.svg';
+import ears02 from './assets/ears/ears-02.svg';
+import ears03 from './assets/ears/ears-03.svg';
 
 /**
  * Extracts a human-readable label from a variant id.
- * e.g. "background-default" → "Default", "hair-back-long" → "Long"
+ * e.g. "chin-00" → "00", "hair-long" → "Long"
  */
 function toLabel(id: string): string {
   const parts = id.split('-');
   const lastPart = parts[parts.length - 1];
+  // If it's a numeric suffix, keep it as-is
+  if (/^\d+$/.test(lastPart)) {
+    return `Variant ${lastPart}`;
+  }
   return lastPart.charAt(0).toUpperCase() + lastPart.slice(1);
 }
 
@@ -75,67 +66,56 @@ function variant(id: string, svg: string): VariantDescriptor {
 }
 
 export const featureRegistry: FeatureRegistry = {
-  'background': [
-    variant('background-default', backgroundDefault),
-    variant('background-tavern', backgroundTavern),
+  'shoulders': [
+    variant('shoulders-default', shouldersDefault),
   ],
-  'base-head': [
-    variant('base-head-default', baseHeadDefault),
-  ],
-  'ears': [
-    variant('ears-human', earsHuman),
-    variant('ears-pointed', earsPointed),
-  ],
-  'nose': [
-    variant('nose-default', noseDefault),
-    variant('nose-broad', noseBroad),
-  ],
-  'chin': [
-    variant('chin-default', chinDefault),
-    variant('chin-strong', chinStrong),
-  ],
-  'cheeks': [
-    variant('cheeks-default', cheeksDefault),
-    variant('cheeks-high', cheeksHigh),
+  'shirt': [
+    variant('shirt-default', shirtDefault),
   ],
   'neck': [
     variant('neck-default', neckDefault),
   ],
-  'hair-back': [
-    variant('hair-back-short', hairBackShort),
-    variant('hair-back-long', hairBackLong),
+  'head': [
+    variant('head-default', headDefault),
   ],
-  'eye-color': [
-    variant('eye-color-brown', eyeColorBrown),
-    variant('eye-color-blue', eyeColorBlue),
+  'chin': [
+    variant('chin-00', chin00),
+    variant('chin-01', chin01),
   ],
   'eyes': [
-    variant('eyes-open', eyesOpen),
-    variant('eyes-closed', eyesClosed),
+    variant('eyes-00', eyes00),
+    variant('eyes-01', eyes01),
+  ],
+  'nose': [
+    variant('nose-00', nose00),
+    variant('nose-01', nose01),
+  ],
+  'brows': [
+    variant('brows-00', brows00),
+    variant('brows-01', brows01),
+  ],
+  'horn-r': [
+    variant('horn-r-none', ''),
+    variant('horn-r-default', hornsRight),
+  ],
+  'hair': [
+    variant('hair-short', hairShort),
+    variant('hair-long', hairLong),
   ],
   'mouth': [
-    variant('mouth-smile', mouthSmile),
-    variant('mouth-frown', mouthFrown),
+    variant('mouth-00', mouth00),
+    variant('mouth-01', mouth01),
+    variant('mouth-02', mouth02),
   ],
-  'hair-front': [
-    variant('hair-front-short', hairFrontShort),
-    variant('hair-front-long', hairFrontLong),
+  'ears': [
+    variant('ears-00', ears00),
+    variant('ears-01', ears01),
+    variant('ears-02', ears02),
+    variant('ears-03', ears03),
   ],
-  'beard': [
-    variant('beard-none', ''),
-    variant('beard-full', beardFull),
-  ],
-  'hair-color': [
-    variant('hair-color-brown', hairColorBrown),
-    variant('hair-color-blonde', hairColorBlonde),
-  ],
-  'clothes': [
-    variant('clothes-simple', clothesSimple),
-    variant('clothes-armor', clothesArmor),
-  ],
-  'headgear': [
-    variant('headgear-none', ''),
-    variant('headgear-circlet', headgearCirclet),
+  'horn-l': [
+    variant('horn-l-none', ''),
+    variant('horn-l-default', hornsLeft),
   ],
 };
 

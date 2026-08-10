@@ -1,5 +1,0 @@
-<!-- headgear-circlet: circlet/crown on head -->
-<path d="M60,55 Q80,48 100,45 Q120,48 140,55" fill="none" stroke="#d4a843" stroke-width="3" />
-<circle cx="100" cy="45" r="4" fill="#d4a843" />
-<circle cx="80" cy="49" r="2.5" fill="#d4a843" />
-<circle cx="120" cy="49" r="2.5" fill="#d4a843" />

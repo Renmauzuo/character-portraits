@@ -55,7 +55,7 @@ describe('updateCounter', () => {
 
   it('does nothing when slot element is missing', () => {
     // Should not throw
-    updateCounter('background', 0, 2);
+    updateCounter('shoulders', 0, 2);
   });
 });
 

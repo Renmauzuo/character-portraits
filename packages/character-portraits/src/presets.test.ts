@@ -10,7 +10,7 @@ import type { RaceName, FeatureSlot } from './types';
 // ---------------------------------------------------------------------------
 
 describe('Presets — unit tests', () => {
-  it.each([...RACE_NAMES])('generatePreset("%s") returns a config with all 16 slots populated', (race) => {
+  it.each([...RACE_NAMES])('generatePreset("%s") returns a config with all 13 slots populated', (race) => {
     const config = generatePreset(race);
     for (const slot of FEATURE_SLOT_ORDER) {
       expect(config).toHaveProperty(slot);

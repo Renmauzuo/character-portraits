@@ -1,5 +1,0 @@
-<!-- cheeks-high: high cheekbone emphasis -->
-<ellipse cx="72" cy="108" rx="14" ry="6" fill="#e8a88a" fill-opacity="0.4" />
-<ellipse cx="128" cy="108" rx="14" ry="6" fill="#e8a88a" fill-opacity="0.4" />
-<path d="M62,105 Q72,100 82,105" fill="none" stroke="#d4a574" stroke-width="0.8" stroke-opacity="0.5" />
-<path d="M118,105 Q128,100 138,105" fill="none" stroke="#d4a574" stroke-width="0.8" stroke-opacity="0.5" />

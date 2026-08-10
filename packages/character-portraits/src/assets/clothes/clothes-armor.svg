@@ -1,5 +1,0 @@
-<!-- clothes-armor: armor plate -->
-<path d="M60,190 L72,162 Q100,155 128,162 L140,190 L60,190 Z" fill="#8a8a8a" />
-<path d="M72,162 Q100,155 128,162" fill="none" stroke="#6a6a6a" stroke-width="1.5" />
-<line x1="100" y1="158" x2="100" y2="188" stroke="#6a6a6a" stroke-width="1" />
-<line x1="80" y1="172" x2="120" y2="172" stroke="#6a6a6a" stroke-width="1" />

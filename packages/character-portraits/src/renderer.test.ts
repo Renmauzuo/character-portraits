@@ -62,38 +62,38 @@ function extractSlotOrder(svg: string): string[] {
 describe('Renderer — unit tests', () => {
   it('valid config with multiple slots produces SVG with correct <g data-slot> elements in z-order', () => {
     const config: PortraitConfig = {
-      background: 'background-default',
-      'base-head': 'base-head-default',
-      eyes: 'eyes-open',
-      mouth: 'mouth-smile',
-      headgear: 'headgear-circlet',
+      shoulders: 'shoulders-default',
+      head: 'head-default',
+      eyes: 'eyes-00',
+      mouth: 'mouth-00',
+      'horn-l': 'horn-l-default',
     };
 
     const svg = renderPortrait(config, featureRegistry);
 
-    expect(svg).toContain('<g data-slot="background">');
-    expect(svg).toContain('<g data-slot="base-head">');
+    expect(svg).toContain('<g data-slot="shoulders">');
+    expect(svg).toContain('<g data-slot="head">');
     expect(svg).toContain('<g data-slot="eyes">');
     expect(svg).toContain('<g data-slot="mouth">');
-    expect(svg).toContain('<g data-slot="headgear">');
+    expect(svg).toContain('<g data-slot="horn-l">');
 
-    // Verify z-order: background before base-head before eyes before mouth before headgear
+    // Verify z-order: shoulders before head before eyes before mouth before horn-l
     const order = extractSlotOrder(svg);
-    expect(order).toEqual(['background', 'base-head', 'eyes', 'mouth', 'headgear']);
+    expect(order).toEqual(['shoulders', 'head', 'eyes', 'mouth', 'horn-l']);
   });
 
   it('omitted slot produces no <g data-slot> for that slot', () => {
     const config: PortraitConfig = {
-      background: 'background-default',
-      eyes: 'eyes-open',
+      shoulders: 'shoulders-default',
+      eyes: 'eyes-00',
     };
 
     const svg = renderPortrait(config, featureRegistry);
 
-    expect(svg).toContain('data-slot="background"');
+    expect(svg).toContain('data-slot="shoulders"');
     expect(svg).toContain('data-slot="eyes"');
-    expect(svg).not.toContain('data-slot="beard"');
-    expect(svg).not.toContain('data-slot="headgear"');
+    expect(svg).not.toContain('data-slot="brows"');
+    expect(svg).not.toContain('data-slot="horn-l"');
     expect(svg).not.toContain('data-slot="mouth"');
   });
 
@@ -125,7 +125,7 @@ describe('Renderer — property tests', () => {
       fc.property(validConfigArb(), (config) => {
         const svg = renderPortrait(config, featureRegistry);
         expect(svg).toMatch(/^<svg\s/);
-        expect(svg).toContain('viewBox="0 0 200 200"');
+        expect(svg).toContain('viewBox="0 0 400 500"');
         expect(svg).toMatch(/<\/svg>$/);
       }),
       { numRuns: 100 },

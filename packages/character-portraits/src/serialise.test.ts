@@ -42,10 +42,10 @@ function validConfigArb(): fc.Arbitrary<PortraitConfig> {
 describe('Serialise — unit tests', () => {
   it('round-trip: serialise then deserialise returns equivalent config', () => {
     const config: PortraitConfig = {
-      background: 'background-default',
-      eyes: 'eyes-open',
-      mouth: 'mouth-smile',
-      beard: 'beard-none',
+      shoulders: 'shoulders-default',
+      eyes: 'eyes-00',
+      mouth: 'mouth-00',
+      'horn-r': 'horn-r-none',
     };
 
     const json = serialisePortrait(config);

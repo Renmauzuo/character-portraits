@@ -14,7 +14,6 @@ import headDefault from './assets/head/head-default.svg';
 
 // Chin
 import chin00 from './assets/chin/chin-00.svg';
-import chin01 from './assets/chin/chin-01.svg';
 
 // Eyes
 import eyes00 from './assets/eyes/eyes-00.svg';
@@ -80,7 +79,6 @@ export const featureRegistry: FeatureRegistry = {
   ],
   'chin': [
     variant('chin-00', chin00),
-    variant('chin-01', chin01),
   ],
   'eyes': [
     variant('eyes-00', eyes00),
